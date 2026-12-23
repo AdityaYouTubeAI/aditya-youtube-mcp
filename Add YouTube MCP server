@@ -1,0 +1,47 @@
+
+import re
+from mcp.server.fastmcp import FastMCP
+from youtube_transcript_api import YouTubeTranscriptApi
+
+mcp = FastMCP("Aditya YouTube AI")
+
+@mcp.tool()
+def get_video_transcript(url: str) -> str:
+    """Get transcript of a YouTube video."""
+    match = re.search(
+        r"(?:v=|youtu\.be/|shorts/)([a-zA-Z0-9_-]{11})",
+        url
+    )
+
+    if not match:
+        return "Invalid YouTube URL"
+
+    video_id = match.group(1)
+
+    try:
+        api = YouTubeTranscriptApi()
+        transcript = api.fetch(
+            video_id,
+            languages=["hi", "en"]
+        )
+
+        return "\n".join(
+            snippet.text for snippet in transcript
+        )
+
+    except Exception as e:
+        return f"Transcript unavailable: {str(e)}"
+
+
+@mcp.tool()
+def summarize_video_transcript(transcript: str) -> str:
+    """Prepare transcript text for AI summarization."""
+    return (
+        "Please summarize this YouTube transcript "
+        "into key points:\n\n" + transcript
+    )
+
+
+if __name__ == "__main__":
+    mcp.run()
+    
